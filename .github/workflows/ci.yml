@@ -16,7 +16,7 @@ jobs:
         # The project builds with a JDK 17 toolchain; the smoke test runs the app on each runtime.
         runtime: [17, 21]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
