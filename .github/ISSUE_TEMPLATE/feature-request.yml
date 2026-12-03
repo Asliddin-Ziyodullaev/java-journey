@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a new section, experiment, question or improvement.
+title: 'feat: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: topic
+    attributes:
+      label: What should the lab teach or show?
+      description: The JVM concept or question, and why it's hard to understand without a visual.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed experiment or visualization
+      description: Can it be measured on the real JVM, or does it need a teaching model?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

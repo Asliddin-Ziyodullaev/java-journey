@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="JVM Memory Lab">JVM xotira laboratoriyasi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0b'/%3E%3Crect x='6' y='8' width='9' height='16' rx='2' fill='%231baf7a'/%3E%3Crect x='17' y='8' width='9' height='7' rx='2' fill='%232a78d6'/%3E%3Crect x='17' y='17' width='9' height='7' rx='2' fill='%23eb6834'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/sj.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><i style="background:var(--eden)"></i><i style="background:var(--surv)"></i><i style="background:var(--old)"></i></div>
+    <div>
+      <h1 data-en="JVM Memory Lab">JVM xotira laboratoriyasi</h1>
+      <p class="secondary" data-en="Heap, stack, String pool and the Garbage Collector — learn by seeing">Heap, stack, String pool va Garbage Collector — ko'z bilan ko'rib o'rganing</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="seg lang" role="group" aria-label="Til / Language"><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="en">EN</button></div>
+    <span class="jvm-badge mono" id="jvmBadge">JVM…</span>
+    <span id="conn" class="conn"><i></i><span data-en="connecting…">ulanmoqda…</span></span>
+  </div>
+</header>
+
+<nav class="tabs-main" role="tablist">
+  <button role="tab" data-tab="map" class="active" type="button" data-en="&lt;b&gt;1&lt;/b&gt; JVM map"><b>1</b> JVM xaritasi</button>
+  <button role="tab" data-tab="stack" type="button" data-en="&lt;b&gt;2&lt;/b&gt; Stack &amp;amp; Heap"><b>2</b> Stack va Heap</button>
+  <button role="tab" data-tab="strings" type="button"><b>3</b> String pool</button>
+  <button role="tab" data-tab="gc" type="button" data-en="&lt;b&gt;4&lt;/b&gt; GC simulator"><b>4</b> GC simulyatori</button>
+  <button role="tab" data-tab="live" type="button" data-en="&lt;b&gt;5&lt;/b&gt; Live JVM"><b>5</b> Jonli JVM</button>
+  <button role="tab" data-tab="threads" type="button" data-en="&lt;b&gt;6&lt;/b&gt; Threads &amp;amp; CPU"><b>6</b> Thread'lar va CPU</button>
+</nav>
+
+<main>
+  <!-- ============ 1. JVM map ============ -->
+  <section class="page" data-page="map">
+    <div class="grid2 map-grid">
+      <div class="card">
+        <div class="card-h"><div><h2 data-en="How is JVM memory organised?">JVM xotirasi qanday bo'lingan?</h2><p class="muted" data-en="Click a block to see what lives there, when it fills up and which error you get. Numbers come live from this JVM.">Blokni bosing — nima saqlanishi, qachon to'lishi va qaysi xato chiqishi. Raqamlar shu JVM'dan jonli olinadi.</p></div></div>
+        <div class="jvm-map" id="jvmMap">
+          <div class="area process" data-area="process">
+            <div class="area-h"><b data-en="JVM process">JVM jarayoni</b><span class="mono" id="mProcess"></span></div>
+            <div class="map-row">
+              <div class="area heap" data-area="heap">
+                <div class="area-h"><b>Heap</b><span class="tag" data-en="shared by all threads">barcha thread'lar uchun umumiy</span><span class="mono" id="mHeap"></span></div>
+                <div class="heap-inner">
+                  <div class="area young" data-area="young">
+                    <div class="area-h"><b>Young generation</b></div>
+                    <div class="young-row">
+                      <div class="area eden" data-area="eden"><b>Eden</b><span class="mono" id="mEden"></span></div>
+                      <div class="area surv" data-area="survivor"><b>S0</b></div>
+                      <div class="area surv" data-area="survivor"><b>S1</b></div>
+                    </div>
+                  </div>
+                  <div class="area old" data-area="old">
+                    <div class="area-h"><b data-en="Old generation">Old generation</b><span class="mono" id="mOld"></span></div>
+                    <div class="area pool" data-area="pool"><b>String pool</b><span data-en="inside the heap since Java 7">Java 7+ dan heap ichida</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="side-areas">
+                <div class="area meta" data-area="metaspace"><b>Metaspace</b><span class="tag" data-en="native memory">native xotira</span><span class="mono" id="mMeta"></span></div>
+                <div class="area ccache" data-area="codecache"><b>Code cache</b><span class="tag" data-en="JIT code">JIT kodi</span><span class="mono" id="mCode"></span></div>
+              </div>
+            </div>
+            <div class="area threads" data-area="thread">
+              <div class="area-h"><b data-en="Per thread">Har bir thread uchun alohida</b><span class="mono" id="mThreads"></span></div>
+              <div class="thread-row">
+                <div class="area stack" data-area="stack"><b>Java stack</b><span data-en="frames: local variables">kadrlar: lokal o'zgaruvchilar</span></div>
+                <div class="area pc" data-area="pc"><b>PC register</b><span data-en="current instruction">joriy instruksiya</span></div>
+                <div class="area native" data-area="native"><b>Native stack</b><span data-en="JNI / C code">JNI / C kodi</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card area-detail" id="areaDetail"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div><h2 data-en="Frequently asked questions">Ko'p beriladigan savollar</h2><p class="muted" data-en="Open an answer. The &quot;Show&quot; button takes you to the matching visualisation.">Javobni oching. "Ko'rsat" tugmasi tegishli vizualizatsiyaga olib boradi.</p></div></div>
+      <div class="faq" id="faq"></div>
+    </div>
+  </section>
+
+  <!-- ============ 2. Stack and heap ============ -->
+  <section class="page" data-page="stack" hidden>
+    <div class="card">
+      <div class="card-h">
+        <div><h2 data-en="Code line by line: what&#x27;s on the stack, what&#x27;s on the heap?">Kod qatorma-qator: nima stack'da, nima heap'da?</h2><p class="muted" data-en="Primitive values live in the stack frame. Objects live on the heap; the stack only holds references to them.">Primitivlar qiymati stack kadrida turadi. Obyektlar heap'da yashaydi, stack'da esa faqat ularga havola (reference) turadi.</p></div>
+        <div class="seg" id="programPick"></div>
+      </div>
+      <div class="stepper">
+        <div class="code-col">
+          <pre class="code big" id="stepCode"></pre>
+          <div class="step-ctrl">
+            <button class="btn" id="stepPrev" type="button" data-en="← Back">← Orqaga</button>
+            <span class="mono" id="stepNo"></span>
+            <button class="btn primary" id="stepNext" type="button" data-en="Next step →">Keyingi qadam →</button>
+            <button class="btn ghost" id="stepPlay" type="button" data-en="▶ Auto">▶ Avto</button>
+          </div>
+          <div class="note" id="stepNote"></div>
+        </div>
+        <div class="mem-col" id="memView">
+          <svg class="arrows" id="memArrows"></svg>
+          <div class="mem-stack"><div class="col-h" data-en="Stack &lt;span&gt;(main thread)&lt;/span&gt;">Stack <span>(main thread)</span></div><div id="memFrames"></div></div>
+          <div class="mem-heap"><div class="col-h">Heap</div><div class="heap-objs" id="memHeap"></div><div class="pool-box"><div class="col-h small">String pool</div><div class="heap-objs" id="memPool"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. String pool ============ -->
+  <section class="page" data-page="strings" hidden>
+    <div class="str-layout">
+      <div class="card str-list">
+        <div class="card-h"><div><h2 data-en="Experiments">Tajribalar</h2><p class="muted" id="strScore" data-en="Guess the answer first">Avval javobni taxmin qiling</p></div></div>
+        <ol id="strList"></ol>
+      </div>
+      <div class="card str-main" id="strMain"></div>
+    </div>
+  </section>
+
+  <!-- ============ 4. GC simulator ============ -->
+  <section class="page" data-page="gc" hidden>
+    <div class="card">
+      <div class="card-h">
+        <div><h2 data-en="Generational GC simulator">Generational GC simulyatori</h2><p class="muted" data-en="Create objects, drop references and watch which objects the GC finds &quot;alive&quot; and how it moves them.">Obyekt yarating, havolalarni uzing va GC qaysi obyektlarni "tirik" deb topishini, ularni qanday ko'chirishini kuzating.</p></div>
+        <div class="gc-phase" id="gcPhase"><i></i><span data-en="Application running">Ilova ishlayapti</span></div>
+      </div>
+      <div class="gc-toolbar">
+        <div class="tb-group">
+          <span class="tb-l" data-en="Create">Yaratish</span>
+          <button class="btn primary" data-gc="newVar" type="button" data-en="+ new Obj() → variable">+ new Obj() → o'zgaruvchi</button>
+          <button class="btn" data-gc="newTemp" type="button" data-en="+ temporary object">+ vaqtinchalik obyekt</button>
+          <button class="btn" data-gc="newChild" type="button" id="btnChild" disabled data-en="+ link to selected">+ tanlanganga bog'lash</button>
+          <button class="btn" data-gc="burst" type="button" data-en="+5 garbage">+5 axlat</button>
+        </div>
+        <div class="tb-group">
+          <span class="tb-l">GC</span>
+          <button class="btn" data-gc="minor" type="button">Minor GC</button>
+          <button class="btn" data-gc="full" type="button">Full GC</button>
+        </div>
+        <div class="tb-group">
+          <span class="tb-l" data-en="Scenario">Ssenariy</span>
+          <button class="btn ghost" data-gc="cycle" type="button" data-en="Cycle (A ⇄ B)">Sikl (A ⇄ B)</button>
+          <button class="btn ghost" data-gc="promote" type="button" data-en="Promotion to Old">Old'ga o'tish</button>
+          <button class="btn ghost" data-gc="reset" type="button" data-en="↺ Reset">↺ Tozalash</button>
+        </div>
+      </div>
+      <div class="gc-sim" id="gcSim">
+        <svg class="arrows" id="gcArrows"></svg>
+        <div class="gc-roots">
+          <div class="col-h" data-en="GC roots &lt;span&gt;(stack variables)&lt;/span&gt;">GC roots <span>(stack o'zgaruvchilari)</span></div>
+          <div id="gcVars"></div>
+          <p class="muted tiny" data-en="Click a variable → it becomes &lt;code&gt;null&lt;/code&gt; (reference dropped)">O'zgaruvchini bosing → <code>null</code> bo'ladi (havola uziladi)</p>
+        </div>
+        <div class="gc-heap">
+          <div class="gen young-gen">
+            <div class="gen-h"><b>Young generation</b></div>
+            <div class="young-cols">
+              <div class="region" data-r="eden"><div class="r-h"><b>Eden</b><span id="cntEden"></span></div><div class="slots" id="slotsEden"></div></div>
+              <div class="region" data-r="s0"><div class="r-h"><b>S0</b><span class="ft" id="ftS0"></span></div><div class="slots" id="slotsS0"></div></div>
+              <div class="region" data-r="s1"><div class="r-h"><b>S1</b><span class="ft" id="ftS1"></span></div><div class="slots" id="slotsS1"></div></div>
+            </div>
+          </div>
+          <div class="gen old-gen">
+            <div class="region" data-r="old"><div class="r-h"><b data-en="Old generation">Old generation</b><span id="cntOld"></span></div><div class="slots" id="slotsOld"></div></div>
+          </div>
+        </div>
+        <div class="obj-layer" id="gcObjs"></div>
+      </div>
+      <div class="gc-bottom">
+        <div class="gc-log-wrap">
+          <div class="col-h" data-en="What&#x27;s happening?">Nima bo'lyapti?</div>
+          <ol class="gc-log" id="gcLog"></ol>
+        </div>
+        <div class="gc-settings">
+          <div class="col-h" data-en="Settings">Sozlamalar</div>
+          <div id="gcFields"></div>
+          <div class="gc-legend">
+            <span data-en="&lt;i class=&quot;lg-obj&quot;&gt;&lt;/i&gt;object (badge = age: how many GCs it survived)"><i class="lg-obj"></i>obyekt (raqam — yoshi: nechta GC'dan omon qolgan)</span>
+            <span data-en="&lt;i class=&quot;lg-live&quot;&gt;&lt;/i&gt;marked as live"><i class="lg-live"></i>tirik deb belgilangan</span>
+            <span data-en="&lt;i class=&quot;lg-dead&quot;&gt;&lt;/i&gt;unreachable → garbage"><i class="lg-dead"></i>yetib bo'lmaydi → axlat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. Threads and CPU ============ -->
+  <section class="page" data-page="threads" hidden>
+    <div class="grid2 th-top">
+      <div class="card">
+        <div class="card-h"><div><h2 id="thH1"></h2><p class="muted" id="thH1s"></p></div></div>
+        <div class="th-stats" id="thStats"></div>
+        <div class="col-h" id="coreH"></div>
+        <div class="core-grid" id="coreGrid"></div>
+        <p class="f-help" id="coreNote"></p>
+        <div class="col-h" style="margin-top:16px" id="capH"></div>
+        <div class="cap-bar" id="capBar"></div>
+        <div class="legend cap-legend" id="capLegend"></div>
+        <canvas id="cpuChart" height="150"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2 id="thH2"></h2><p class="muted" id="thH2s"></p></div><button class="btn" type="button" id="thStop"></button></div>
+        <div id="thFields"></div>
+        <div class="th-pool">
+          <div class="pool-btns" id="poolBtns"></div>
+          <div class="pool-queue" id="poolQueue"></div>
+        </div>
+        <div class="th-dead" id="deadBox"></div>
+        <div class="th-work" id="thWork"></div>
+        <div class="insight" id="thInsight"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div><h2 id="laneH"></h2><p class="muted" id="laneS"></p></div>
+        <label class="switch small"><input type="checkbox" id="showJvm"><span></span><b id="showJvmL"></b></label>
+      </div>
+      <div class="legend" id="stateLegend"></div>
+      <div class="lanes-wrap"><canvas id="lanes"></canvas></div>
+      <ul class="lock-info" id="lockInfo"></ul>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><div><h2 id="fsmH"></h2><p class="muted" id="fsmS"></p></div></div>
+        <div id="fsmBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>Race condition</h2><p class="muted" id="raceS"></p></div></div>
+        <div id="raceExplain"></div>
+        <div class="race-ctrl" id="raceCtrl"></div>
+        <div id="raceOut"></div>
+      </div>
+    </div>
+
+    <div class="card" id="volCard">
+      <div class="card-h"><div><h2 id="volH"></h2><p class="muted" id="volS"></p></div><div class="seg" id="volMode"></div></div>
+      <div class="vol-grid">
+        <div>
+          <div id="volDiagram"></div>
+          <div class="step-ctrl">
+            <button class="btn" type="button" id="volPrev"></button>
+            <span class="mono" id="volNo"></span>
+            <button class="btn primary" type="button" id="volNext"></button>
+          </div>
+          <div class="note" id="volNote"></div>
+        </div>
+        <div>
+          <pre class="code" id="volCode"></pre>
+          <button class="btn primary" type="button" id="volRun" style="margin-top:12px"></button>
+          <div id="volOut"></div>
+          <div class="vol-points" id="volPoints"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div><h2 id="thFaqH"></h2></div></div>
+      <div class="faq" id="thFaq"></div>
+    </div>
+  </section>
+
+  <!-- ============ 5. Live JVM ============ -->
+  <section class="page" data-page="live" hidden>
+    <div class="grid2 live-top">
+      <div class="card">
+        <div class="card-h"><div><h2 data-en="This JVM&#x27;s heap">Shu JVM'ning heap'i</h2><p class="muted" data-en="Real data: MemoryPoolMXBean, every 0.4 s">Haqiqiy ma'lumot: MemoryPoolMXBean, har 0.4 s</p></div></div>
+        <div id="poolBars"></div>
+        <div class="kv" id="jvmKv"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2 data-en="Generate load">Yuklama berish</h2><p class="muted" data-en="Real objects are allocated inside the server">Server ichida haqiqatan obyektlar yaratiladi</p></div></div>
+        <div class="field">
+          <div class="f-top"><label for="churn" data-en="Short-lived garbage stream">Qisqa umrli axlat oqimi</label><output id="churnOut">0 MB/s</output></div>
+          <input type="range" id="churn" min="0" max="200" step="5" value="0">
+          <div class="f-help" data-en="Every 50 ms 64 KB arrays are allocated and dropped right away → Eden fills → Young GC. Most objects &quot;die young&quot; — that&#x27;s what generational GC is built on.">Har 50 ms da 64 KB'lik massivlar yaratilib, darhol tashlab yuboriladi → Eden to'ladi → Young GC. Ko'p obyekt "yosh o'ladi" — generational GC shunga asoslangan.</div>
+        </div>
+        <div class="live-actions">
+          <button class="btn" data-live="retain10" type="button" data-en="+10 MB retain">+10 MB ushlab turish</button>
+          <button class="btn" data-live="retain50" type="button" data-en="+50 MB retain">+50 MB ushlab turish</button>
+          <button class="btn" data-live="humongous" type="button" data-en="+8 MB one huge array">+8 MB bitta katta massiv</button>
+          <button class="btn" data-live="release" type="button" data-en="Release">Bo'shatish</button>
+          <button class="btn" data-live="garbage" type="button" data-en="50 MB garbage (once)">50 MB axlat (bir marta)</button>
+          <button class="btn primary" data-live="gc" type="button">System.gc()</button>
+        </div>
+        <p class="f-help" id="retainInfo"></p>
+        <div class="insight" id="liveInsight" data-en="Turn on the garbage stream and watch Eden fill up and empty.">Axlat oqimini yoqing va Eden qanday to'lib-bo'shashini kuzating.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <div><h2 data-en="Heap over time">Heap vaqt bo'yicha</h2><p class="muted" data-en="Top to bottom: Eden, Survivor, Old. Vertical lines are GC events (thin: young, thick: full/old).">Yuqoridan pastga: Eden, Survivor, Old. Vertikal chiziqlar — GC hodisalari (ingichka: young, qalin: full/old).</p></div>
+        <div class="legend" id="liveLegend"></div>
+      </div>
+      <canvas id="liveChart" height="260"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><h2 data-en="GC events">GC hodisalari</h2><p class="muted" data-en="GarbageCollectionNotification — state before and after each collection">GarbageCollectionNotification — har bir yig'ishdan oldin va keyingi holat</p></div></div>
+      <div class="table-wrap">
+        <table class="gc-table">
+          <thead><tr><th data-en="Time">Vaqt</th><th data-en="Collector">Kollektor</th><th data-en="Cause">Sabab</th><th class="num" data-en="Duration">Davomiylik</th><th>Eden</th><th>Survivor</th><th>Old</th></tr></thead>
+          <tbody id="gcRows"><tr class="empty"><td colspan="7" data-en="No GC yet. Turn on the garbage stream or press System.gc().">Hali GC bo'lmadi. Axlat oqimini yoqing yoki System.gc() ni bosing.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/core.js"></script>
+<script src="/map.js"></script>
+<script src="/stepper.js"></script>
+<script src="/strings.js"></script>
+<script src="/gcsim.js"></script>
+<script src="/live.js"></script>
+<script src="/threads.js"></script>
+</body>
+</html>

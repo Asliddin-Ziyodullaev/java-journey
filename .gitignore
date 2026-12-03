@@ -1,0 +1,18 @@
+# Gradle / Kotlin build output
+.gradle/
+build/
+.kotlin/
+out/
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+
+# local runtime files
+*.log
+*.hprof
+hs_err_pid*.log
+.env

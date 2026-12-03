@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in the lab doesn't work, or an explanation is wrong.
+title: 'bug: '
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Section
+      options:
+        - 1. JVM map
+        - 2. Stack and heap
+        - 3. String pool
+        - 4. GC simulator
+        - 5. Live JVM
+        - 6. Threads and CPU
+        - Server / API
+        - Translations (uz / en)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - Something doesn't work
+        - An explanation is wrong or misleading
+        - Layout / display issue
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      placeholder: e.g. 0d1c8fa or 1.0.0
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: JDK version and vendor (java -version), OS, CPU cores, browser.
+      placeholder: Temurin 17.0.12, macOS 15, 12 cores, Chrome 140
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open section 6, Threads and CPU
+        2. Set CPU threads to 24
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual behavior
+      description: For a wrong explanation, link a source (JLS, JVM spec, JEP, OpenJDK code) if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log or browser console output
+      render: text
